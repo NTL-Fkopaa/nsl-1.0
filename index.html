@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NO SUGAR &amp; NO LUST — Hành Trình Kỷ Luật</title>
+<style>
+  :root {
+    --bg-deep: #14162A;
+    --coral: #FF7A45;
+    --violet: #8B6FEF;
+    --gold: #FFC857;
+    --danger: #E85D75;
+    --text-primary: #F5F6FA;
+    --text-secondary: #A6AAC8;
+    --text-faint: #6A6E8F;
+    --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'SF Mono', SFMono-Regular, 'Roboto Mono', Consolas, 'Liberation Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-display);
+    background:
+      radial-gradient(circle 620px at 12% 8%, rgba(255,122,69,0.22), transparent 60%),
+      radial-gradient(circle 680px at 88% 92%, rgba(139,111,239,0.24), transparent 60%),
+      var(--bg-deep);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 52px 16px;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  button { font-family: var(--font-display); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .dashboard { max-width: 820px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  .header { text-align: center; margin-bottom: 40px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--text-faint); margin-bottom: 16px; }
+  .header h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 12px; line-height: 1.2; }
+  .grad-sugar { background: linear-gradient(90deg, #FF9142, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grad-lust { background: linear-gradient(90deg, var(--violet), #FF7AC6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .amp { color: var(--text-faint); font-weight: 400; }
+  .dateline { font-size: 14px; color: var(--text-secondary); margin: 0; }
+
+  /* ---------- Vow cards ---------- */
+  .vows { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .vow {
+    position: relative; overflow: hidden; text-align: center;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 24px; padding: 30px 20px; backdrop-filter: blur(20px);
+  }
+  .vow[data-habit="sugar"] { --glow: #FF9142; }
+  .vow[data-habit="lust"] { --glow: #8B6FEF; }
+  .vow::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% -10%, var(--glow), transparent 60%);
+    opacity: 0.16; pointer-events: none;
+  }
+  .vow-label { position: relative; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--glow); margin-bottom: 20px; }
+
+  .ring-wrap { position: relative; width: 148px; height: 148px; margin: 0 auto 16px; }
+  .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+  .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+  #sugarRingFill { stroke: url(#coralGradient); }
+  #lustRingFill { stroke: url(#violetGradient); }
+  .ring-wrap.maxed .ring-fill { filter: drop-shadow(0 0 8px var(--glow)); }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-num { font-family: var(--font-mono); font-size: 38px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .ring-unit { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); margin-top: 2px; }
+
+  .milestone-label { position: relative; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 6px; }
+  .best-label { position: relative; font-size: 11px; color: var(--text-faint); margin-bottom: 18px; }
+  .best-label b { color: var(--text-secondary); font-weight: 700; }
+
+  .slip-btn {
+    position: relative; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 100px; padding: 8px 18px; font-size: 12px; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.2s ease;
+  }
+  .slip-btn:hover { background: rgba(255,255,255,0.11); border-color: var(--glow); color: var(--text-primary); }
+
+  /* ---------- Combo banner ---------- */
+  .combo-banner {
+    background: linear-gradient(135deg, rgba(255,122,69,0.14), rgba(139,111,239,0.14));
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; padding: 30px;
+    text-align: center; margin-bottom: 24px; backdrop-filter: blur(20px);
+  }
+  .combo-label { font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px; }
+  .combo-number { font-variant-numeric: tabular-nums; }
+  #comboStreak {
+    font-family: var(--font-mono); font-size: 48px; font-weight: 700;
+    background: linear-gradient(90deg, var(--coral), var(--gold), var(--violet));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .combo-unit { font-size: 15px; color: var(--text-secondary); margin-left: 10px; }
+
+  /* ---------- Quote ---------- */
+  .quote-strip { border-left: 3px solid var(--gold); padding: 2px 0 2px 18px; margin: 0 auto 32px; max-width: 540px; }
+  .quote-strip p { font-size: 14.5px; color: var(--text-secondary); font-style: italic; margin: 0; line-height: 1.6; }
+
+  /* ---------- Calendar ---------- */
+  .calendar-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 24px; padding: 26px 24px; margin-bottom: 18px; backdrop-filter: blur(20px);
+  }
+  .cal-caption { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .cal-caption h3 { font-size: 15px; font-weight: 700; margin: 0; }
+  .cal-caption button {
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14);
+    background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 14px; line-height: 1;
+  }
+  .cal-caption button:disabled { opacity: 0.25; cursor: default; }
+  .cal-caption button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 6px; }
+  .cal-weekdays span { text-align: center; font-size: 10px; color: var(--text-faint); letter-spacing: 1px; text-transform: uppercase; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-secondary); background: rgba(255,255,255,0.045);
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  }
+  .cal-blank { background: transparent; }
+  .cal-out { opacity: 0.28; }
+  .cal-today { box-shadow: inset 0 0 0 2px var(--gold); font-weight: 700; color: var(--text-primary); }
+  .cal-perfect { background: linear-gradient(135deg, rgba(255,200,87,0.4), rgba(255,200,87,0.12)); color: var(--text-primary); }
+  .cal-partial-sugar { background: rgba(255,122,69,0.32); color: var(--text-primary); }
+  .cal-partial-lust { background: rgba(139,111,239,0.32); color: var(--text-primary); }
+  .cal-fail-both { background: rgba(232,93,117,0.36); color: var(--text-primary); }
+
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; font-size: 11px; color: var(--text-faint); }
+  .cal-legend span { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* ---------- Stats ---------- */
+  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); border-radius: 16px;
+    padding: 16px 8px; text-align: center; backdrop-filter: blur(20px);
+  }
+  .stat-num { display: block; font-family: var(--font-mono); font-size: 19px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .stat-label { display: block; font-size: 8.8px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-faint); margin-top: 5px; line-height: 1.3; }
+
+  /* ---------- Footer ---------- */
+  .footer { text-align: center; }
+  #resetBtn { background: none; border: none; font-size: 11.5px; color: var(--text-faint); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; }
+  #resetBtn:hover { color: var(--danger); }
+  #storageLine { font-size: 10.5px; color: var(--text-faint); margin-top: 10px; opacity: 0.85; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(8,9,18,0.65); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-card { background: #1E2140; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 28px; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .modal-card p { font-size: 14.5px; color: var(--text-primary); line-height: 1.6; margin: 0 0 22px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button { font-size: 12.5px; padding: 9px 18px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: var(--text-secondary); cursor: pointer; }
+  #modalConfirm { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring-fill { transition: none; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    body { padding: 36px 10px; }
+    .header h1 { font-size: 25px; }
+    .vows { grid-template-columns: 1fr; gap: 14px; }
+    #comboStreak { font-size: 36px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="coralGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9142"/>
+      <stop offset="100%" stop-color="#FFC857"/>
+    </linearGradient>
+    <linearGradient id="violetGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B6FEF"/>
+      <stop offset="100%" stop-color="#FF7AC6"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="dashboard">
+  <div class="header">
+    <div class="eyebrow">Hành Trình Kỷ Luật Mỗi Ngày</div>
+    <h1><span class="grad-sugar">NO SUGAR</span> <span class="amp">&amp;</span> <span class="grad-lust">NO LUST</span></h1>
+    <p class="dateline" id="todayDate"></p>
+  </div>
+
+  <div class="vows">
+    <div class="vow" data-habit="sugar">
+      <div class="vow-label">NO SUGAR</div>
+      <div class="ring-wrap" id="sugarRingWrap">
+        <svg class="ring-svg" viewBox="0 0 120 120">
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fill" id="sugarRingFill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num" id="sugarStreakNum">0</div>
+          <div class="ring-unit">ngày</div>
+        </div>
+      </div>
+      <div class="milestone-label" id="sugarNextMilestone"></div>
+      <div class="best-label">Kỷ lục: <b id="sugarBest">0</b> ngày</div>
+      <button class="slip-btn" data-habit="sugar" data-label="NO SUGAR">Ghi nhận vấp ngã</button>
+    </div>
+
+    <div class="vow" data-habit="lust">
+      <div class="vow-label">NO LUST</div>
+      <div class="ring-wrap" id="lustRingWrap">
+        <svg class="ring-svg" viewBox="0 0 120 120">
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fill" id="lustRingFill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num" id="lustStreakNum">0</div>
+          <div class="ring-unit">ngày</div>
+        </div>
+      </div>
+      <div class="milestone-label" id="lustNextMilestone"></div>
+      <div class="best-label">Kỷ lục: <b id="lustBest">0</b> ngày</div>
+      <button class="slip-btn" data-habit="lust" data-label="NO LUST">Ghi nhận vấp ngã</button>
+    </div>
+  </div>
+
+  <div class="combo-banner">
+    <div class="combo-label">Chuỗi hoàn hảo — cả hai lời nguyện</div>
+    <div class="combo-number"><span id="comboStreak">0</span><span class="combo-unit">ngày liên tiếp</span></div>
+  </div>
+
+  <div class="quote-strip"><p id="quoteText">" "</p></div>
+
+  <div class="calendar-card">
+    <div class="cal-caption">
+      <button id="prevMonth" aria-label="Tháng trước">‹</button>
+      <h3 id="calendarMonthLabel"></h3>
+      <button id="nextMonth" aria-label="Tháng sau">›</button>
+    </div>
+    <div class="cal-weekdays"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+    <div class="cal-grid" id="calendarGrid"></div>
+    <div class="cal-legend">
+      <span><i class="legend-swatch" style="background:linear-gradient(135deg,#FFC857,rgba(255,200,87,0.3))"></i> Ngày trọn vẹn</span>
+      <span><i class="legend-swatch" style="background:#FF7A45"></i> Vấp NO SUGAR</span>
+      <span><i class="legend-swatch" style="background:#8B6FEF"></i> Vấp NO LUST</span>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><span class="stat-num" id="totalDays">0</span><span class="stat-label">Ngày theo dõi</span></div>
+    <div class="stat"><span class="stat-num" id="sugarRelapses">0</span><span class="stat-label">Vấp NO SUGAR</span></div>
+    <div class="stat"><span class="stat-num" id="lustRelapses">0</span><span class="stat-label">Vấp NO LUST</span></div>
+    <div class="stat"><span class="stat-num" id="successRate">0%</span><span class="stat-label">Tỷ lệ trọn vẹn</span></div>
+  </div>
+
+  <div class="footer">
+    <button id="resetBtn">Xoá và bắt đầu lại từ đầu</button>
+    <p id="storageLine">Dữ liệu được lưu tự động trên trình duyệt này (localStorage).</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-card">
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button id="modalCancel">Huỷ</button>
+      <button id="modalConfirm">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'so_nguyen_khong_duong_duc_vong_v1';
+  var MILESTONES = [3, 7, 14, 30, 60, 90, 180, 365];
+  var RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- storage: localStorage with safe in-memory fallback ---------- */
+  var memoryFallback = {};
+  var lsWorks = null;
+  function checkLocalStorage() {
+    if (lsWorks !== null) return lsWorks;
+    try {
+      var k = '__ls_test__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      lsWorks = true;
+    } catch (e) {
+      lsWorks = false;
+    }
+    return lsWorks;
+  }
+  function storageGet(key) {
+    if (checkLocalStorage()) {
+      try {
+        var raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    return memoryFallback[key] || null;
+  }
+  function storageSet(key, value) {
+    if (checkLocalStorage()) {
+      try { window.localStorage.setItem(key, JSON.stringify(value)); return; } catch (e) {}
+    }
+    memoryFallback[key] = value;
+  }
+
+  /* ---------- date helpers (date-only, no time component) ---------- */
+  function toDateStr(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function parseDateStr(s) {
+    var parts = s.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  function todayStr() { return toDateStr(new Date()); }
+  function daysBetween(a, b) {
+    var msPerDay = 86400000;
+    return Math.round((parseDateStr(b) - parseDateStr(a)) / msPerDay);
+  }
+  function capitalizeFirst(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+
+  /* ---------- state ---------- */
+  function freshState() {
+    var today = todayStr();
+    return {
+      firstTrackedDate: today,
+      sugar: { startDate: today, longestStreak: 0, relapses: [] },
+      lust: { startDate: today, longestStreak: 0, relapses: [] }
+    };
+  }
+
+  var state = storageGet(STORAGE_KEY);
+  if (!state) {
+    state = freshState();
+    storageSet(STORAGE_KEY, state);
+  }
+  function saveState() { storageSet(STORAGE_KEY, state); }
+
+  function currentStreak(habitKey) {
+    return Math.max(0, daysBetween(state[habitKey].startDate, todayStr()));
+  }
+  function bestStreak(habitKey) {
+    return Math.max(state[habitKey].longestStreak, currentStreak(habitKey));
+  }
+  function logRelapse(habitKey) {
+    var habit = state[habitKey];
+    var cs = currentStreak(habitKey);
+    if (cs > habit.longestStreak) habit.longestStreak = cs;
+    var today = todayStr();
+    if (habit.relapses.indexOf(today) === -1) habit.relapses.push(today);
+    habit.startDate = today;
+    saveState();
+    render();
+  }
+  function resetAll() {
+    state = freshState();
+    saveState();
+    var now = new Date();
+    calendarViewDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    render();
+  }
+
+  /* ---------- milestone progress (drives the ring fill) ---------- */
+  function getMilestoneProgress(streak) {
+    for (var i = 0; i < MILESTONES.length; i++) {
+      if (streak < MILESTONES[i]) {
+        var prev = i === 0 ? 0 : MILESTONES[i - 1];
+        var next = MILESTONES[i];
+        return { next: next, pct: (streak - prev) / (next - prev) };
+      }
+    }
+    return { next: null, pct: 1 };
+  }
+
+  /* ---------- quotes, keyed by combined (weakest-link) streak ---------- */
+  function getQuote(combo) {
+    var tiers = [
+      [0, 'Một trang mới. Hôm nay bắt đầu lại, không phán xét.'],
+      [3, 'Vài ngày đã giữ được. Đủ để nhận ra: bạn có thể chọn khác đi.'],
+      [7, 'Một tuần trọn vẹn. Thói quen cũ đang bắt đầu lung lay.'],
+      [14, 'Hai tuần. Điều từng khó giờ đã bớt níu kéo hơn.'],
+      [30, 'Một tháng đã qua. Đây không còn là thử thách — đây là bạn.'],
+      [60, 'Hai tháng kỷ luật. Ít người đi được xa đến vậy.'],
+      [90, '90 ngày trở lên. Bạn đã viết lại một chương của chính mình.']
+    ];
+    var q = tiers[0][1];
+    for (var i = 0; i < tiers.length; i++) { if (combo >= tiers[i][0]) q = tiers[i][1]; }
+    return q;
+  }
+
+  /* ---------- rendering ---------- */
+  var calendarViewDate = (function () {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  })();
+
+  function animateNumber(el, target) {
+    var start = parseInt(el.textContent, 10) || 0;
+    if (start === target || prefersReducedMotion) { el.textContent = target; return; }
+    var duration = 600;
+    var t0 = performance.now();
+    function step(now) {
+      var p = Math.min((now - t0) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(start + (target - start) * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function updateRing(habitKey, streak) {
+    var progress = getMilestoneProgress(streak);
+    var circle = document.getElementById(habitKey + 'RingFill');
+    circle.style.strokeDasharray = RING_CIRCUMFERENCE;
+    circle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress.pct);
+    var label = document.getElementById(habitKey + 'NextMilestone');
+    label.textContent = progress.next
+      ? 'Mốc tiếp theo: ' + progress.next + ' ngày'
+      : 'Đã vượt mọi mốc — huyền thoại!';
+    var wrap = document.getElementById(habitKey + 'RingWrap');
+    wrap.classList.toggle('maxed', progress.next === null);
+  }
+
+  function render() {
+    var today = new Date();
+    document.getElementById('todayDate').textContent =
+      'Hôm nay, ' + capitalizeFirst(today.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+
+    var sugarCS = currentStreak('sugar');
+    var lustCS = currentStreak('lust');
+    animateNumber(document.getElementById('sugarStreakNum'), sugarCS);
+    animateNumber(document.getElementById('lustStreakNum'), lustCS);
+    document.getElementById('sugarBest').textContent = bestStreak('sugar');
+    document.getElementById('lustBest').textContent = bestStreak('lust');
+    updateRing('sugar', sugarCS);
+    updateRing('lust', lustCS);
+
+    var combo = Math.min(sugarCS, lustCS);
+    animateNumber(document.getElementById('comboStreak'), combo);
+    document.getElementById('quoteText').textContent = '\u201C' + getQuote(combo) + '\u201D';
+
+    var totalDays = daysBetween(state.firstTrackedDate, todayStr()) + 1;
+    document.getElementById('totalDays').textContent = totalDays;
+    document.getElementById('sugarRelapses').textContent = state.sugar.relapses.length;
+    document.getElementById('lustRelapses').textContent = state.lust.relapses.length;
+
+    var perfectDays = 0;
+    for (var i = 0; i < totalDays; i++) {
+      var d = parseDateStr(state.firstTrackedDate);
+      d.setDate(d.getDate() + i);
+      var ds = toDateStr(d);
+      var sf = state.sugar.relapses.indexOf(ds) !== -1;
+      var lf = state.lust.relapses.indexOf(ds) !== -1;
+      if (!sf && !lf) perfectDays++;
+    }
+    var rate = totalDays > 0 ? Math.round((perfectDays / totalDays) * 100) : 0;
+    document.getElementById('successRate').textContent = rate + '%';
+
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    var grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    var year = calendarViewDate.getFullYear();
+    var month = calendarViewDate.getMonth();
+    var label = calendarViewDate.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
+    document.getElementById('calendarMonthLabel').textContent = capitalizeFirst(label);
+
+    var firstOfMonth = new Date(year, month, 1);
+    var startOffset = firstOfMonth.getDay() - 1;
+    if (startOffset < 0) startOffset = 6;
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var todayDs = todayStr();
+    var firstTracked = state.firstTrackedDate;
+
+    for (var i = 0; i < startOffset; i++) {
+      var blank = document.createElement('div');
+      blank.className = 'cal-cell cal-blank';
+      grid.appendChild(blank);
+    }
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      var d = new Date(year, month, day);
+      var ds = toDateStr(d);
+      var cell = document.createElement('div');
+      cell.className = 'cal-cell';
+      cell.textContent = day;
+
+      if (ds > todayDs || ds < firstTracked) {
+        cell.classList.add('cal-out');
+      } else {
+        var sugarFail = state.sugar.relapses.indexOf(ds) !== -1;
+        var lustFail = state.lust.relapses.indexOf(ds) !== -1;
+        if (!sugarFail && !lustFail) cell.classList.add('cal-perfect');
+        else if (sugarFail && lustFail) cell.classList.add('cal-fail-both');
+        else if (sugarFail) cell.classList.add('cal-partial-sugar');
+        else cell.classList.add('cal-partial-lust');
+      }
+      if (ds === todayDs) cell.classList.add('cal-today');
+      grid.appendChild(cell);
+    }
+
+    var ft = parseDateStr(state.firstTrackedDate);
+    var ftMonth = new Date(ft.getFullYear(), ft.getMonth(), 1);
+    var now = new Date();
+    var curMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    document.getElementById('prevMonth').disabled = (new Date(year, month, 1) <= ftMonth);
+    document.getElementById('nextMonth').disabled = (new Date(year, month, 1) >= curMonth);
+  }
+
+  /* ---------- modal ---------- */
+  var pendingAction = null;
+  function openModal(text, confirmLabel, action) {
+    document.getElementById('modalText').textContent = text;
+    document.getElementById('modalConfirm').textContent = confirmLabel;
+    pendingAction = action;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('confirmModal').classList.remove('open');
+    pendingAction = null;
+  }
+
+  /* ---------- events ---------- */
+  document.querySelectorAll('.slip-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var habit = btn.dataset.habit;
+      var label = btn.dataset.label;
+      var cs = currentStreak(habit);
+      openModal(
+        'Ghi nhận hôm nay là ngày vấp ngã cho lời nguyện "' + label + '"? Chuỗi hiện tại (' + cs + ' ngày) sẽ được lưu làm kỷ lục nếu đủ cao, và sẽ đếm lại từ hôm nay.',
+        'Ghi nhận',
+        function () { logRelapse(habit); }
+      );
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    openModal(
+      'Xoá toàn bộ dữ liệu, gồm cả hai lời nguyện và lịch sử? Hành động này không thể hoàn tác.',
+      'Xoá tất cả',
+      resetAll
+    );
+  });
+
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalConfirm').addEventListener('click', function () {
+    if (pendingAction) pendingAction();
+    closeModal();
+  });
+  document.getElementById('confirmModal').addEventListener('click', function (e) {
+    if (e.target.id === 'confirmModal') closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  document.getElementById('prevMonth').addEventListener('click', function () {
+    var y = calendarViewDate.getFullYear();
+    var m = calendarViewDate.getMonth();
+    var prev = new Date(y, m - 1, 1);
+    var ft = parseDateStr(state.firstTrackedDate);
+    var ftMonth = new Date(ft.getFullYear(), ft.getMonth(), 1);
+    if (prev >= ftMonth) { calendarViewDate = prev; renderCalendar(); }
+  });
+  document.getElementById('nextMonth').addEventListener('click', function () {
+    var y = calendarViewDate.getFullYear();
+    var m = calendarViewDate.getMonth();
+    var next = new Date(y, m + 1, 1);
+    var now = new Date();
+    var curMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (next <= curMonth) { calendarViewDate = next; renderCalendar(); }
+  });
+
+  /* ---------- init ---------- */
+  render();
+
+  if (!checkLocalStorage()) {
+    var line = document.getElementById('storageLine');
+    if (line) {
+      line.textContent = '\u26A0 Khung xem trước này đang chặn lưu trữ cục bộ — dữ liệu sẽ không được lưu lại khi tải lại trang. Hãy tải file HTML về máy và mở trực tiếp bằng trình duyệt để lưu vĩnh viễn.';
+    }
+  }
+})();
+</script>
+</body>
+</html>
